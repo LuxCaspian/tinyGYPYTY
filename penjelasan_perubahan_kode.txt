@@ -1,0 +1,44 @@
+Catatan Perubahan Kode pada file `tinygpt.py`
+===============================================
+
+Berikut adalah rincian perubahan yang telah dilakukan pada kode asli beserta tujuannya:
+
+1. Mengganti Dataset Corpus
+   - Kode Awal: `with open("corpus.txt", ...)` dan `input="corpus.txt"`
+   - Kode Baru: `with open("One_Piece_Corpus.txt", ...)` dan `input="One_Piece_Corpus.txt"`
+   - Tujuan: Untuk melatih model AI menggunakan dataset teks bertema One Piece alih-alih teks bawaan yang lama.
+
+2. Meningkatkan Kapasitas Vocab Size Tokenizer
+   - Kode Awal: `vocab_size=40`
+   - Kode Baru: `vocab_size=100`
+   - Tujuan: Dataset One Piece memiliki variasi karakter (huruf, angka, simbol baca) yang lebih banyak dari corpus lama (lebih dari 66 jenis). Jika tetap menggunakan angka 40, library `sentencepiece` akan mengalami error karena ruang kosakatanya tidak cukup menampung semua jenis karakter yang wajib dibaca.
+
+3. Memperbesar Arsitektur dan Parameter Model AI
+   - Kode Awal:
+       block_size = 6
+       embedding_dim = 32
+       n_heads = 2
+       n_layers = 2
+       epochs = 1500
+   - Kode Baru:
+       block_size = 32
+       embedding_dim = 64
+       n_heads = 4
+       n_layers = 4
+       epochs = 3000
+   - Tujuan: 
+     - `block_size` dinaikkan ke 32 agar model mampu "mengingat" lebih banyak kata sebelumnya (panjang konteks yang dibaca memanjang).
+     - `embedding_dim`, `n_heads`, dan `n_layers` dinaikkan agar AI memiliki "otak" yang lebih pintar, mendalam, dan mampu memahami pola kalimat One Piece dengan lebih baik.
+     - `epochs` dinaikkan menjadi 3000 agar AI mendapat waktu dua kali lipat lebih banyak untuk melatih diri dan menurunkan tingkat kesalahannya (loss).
+
+4. Mengubah Konteks Generate Teks (Prompt Awal)
+   - Kode Awal: `context = torch.tensor([sp.encode("machine learning")], ...)`
+   - Kode Baru: `context = torch.tensor([sp.encode("Luffy ")], ...)`
+   - Tujuan: Karena model sekarang telah dilatih tentang One Piece, memberikan prompt awal berupa kata "machine learning" menjadi tidak masuk akal. Diubah menjadi "Luffy " agar AI bisa melanjutkan kalimat yang lebih relevan dan selaras dengan dataset barunya.
+
+5. Melakukan Eksperimen Tokenizer dan Membersihkan Workspace
+   - Perubahan: Menambahkan file `run_experiments.py` dan menghapus file `tinygpt_colab.ipynb` beserta `make_ipynb.py`.
+   - Tujuan:
+     - `run_experiments.py` dibuat khusus untuk menguji dan membandingkan performa model jika dilatih menggunakan 3 metode pemotongan teks (tokenisasi) yang berbeda, yaitu: BPE (Byte-Pair Encoding), Unigram, dan Char (Character-level).
+     - Berdasarkan pengujian, terbukti bahwa pendekatan sub-kata menggunakan BPE adalah yang paling efisien (Loss terendah = 1.25) dibandingkan metode lain untuk model berukuran kecil ini.
+     - File `.ipynb` dihapus karena eksperimen telah dialihkan ke dalam *script* Python lokal sesuai instruksi.
